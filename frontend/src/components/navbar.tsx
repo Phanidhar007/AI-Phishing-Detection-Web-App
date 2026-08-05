@@ -28,7 +28,7 @@ export default function Navbar() {
           </span>
         </div>
         <a
-          href="https://github.com/saturn-16/AI-Phishing-Detection-Web-App"
+          href="https://github.com/Phanidhar007/AI-Phishing-Detection-Web-App"
           target="_blank"
           rel="noopener noreferrer"
           className="flex items-center gap-2.5 px-4 py-2 rounded-full bg-zinc-900/60 border border-zinc-800 hover:bg-zinc-800/80 hover:border-zinc-700 transition-all text-zinc-300 hover:text-white"

@@ -12,7 +12,7 @@ export default function Footer() {
           Predictive URL threat intelligence and heuristic security analysis.
         </p>
         <a
-          href="https://github.com/saturn-16/AI-Phishing-Detection-Web-App"
+          href="https://github.com/Phanidhar007/AI-Phishing-Detection-Web-App"
           target="_blank"
           rel="noopener noreferrer"
           className="text-sm text-zinc-400 hover:text-white transition-colors"
