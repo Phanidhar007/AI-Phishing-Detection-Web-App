@@ -52,13 +52,21 @@ Ensure you have the following installed:
    ```
 2. Install Python dependencies:
    ```bash
-   pip install flask flask-cors pandas scikit-learn joblib
+   pip install -r requirements.txt
    ```
 3. Start the Flask server:
    ```bash
    python app.py
    ```
-   *The server runs locally at `http://127.0.0.1:5000`.*
+   *The server runs locally at `http://127.0.0.1:5000` and works from either the
+   `backend/` directory or the repository root. Check it with
+   `curl http://127.0.0.1:5000/health`.*
+
+   If the frontend shows **ML ENGINE — OFFLINE (LOCAL FALLBACK)**, the Flask
+   process is not reachable. Start it as above, confirm `/health` returns
+   `{"status":"ok"}`, and make sure `ML_BACKEND_URL` (frontend env) points at
+   it. On Vercel, `localhost` is not your machine — deploy the backend
+   separately (e.g. Render) and set `ML_BACKEND_URL` to that public URL.
 
 ---
 
@@ -86,23 +94,43 @@ Ensure you have the following installed:
 
 ---
 
+### 4. Deployment (Vercel frontend + Render backend)
+
+Vercel cannot reach `localhost:5000`, so the ML backend must be hosted somewhere
+public. This repo includes a Render Blueprint (`render.yaml`) for it:
+
+1. Push the repository to GitHub.
+2. In Render: **New → Blueprint**, select the repo, and apply. Render creates the
+   `ai-shield-ml-backend` web service from `backend/` and runs it with gunicorn.
+3. Confirm `https://<your-service>.onrender.com/health` returns
+   `{"status":"ok","model_loaded":true,"vectorizer_loaded":true}`.
+4. In Vercel: **Project → Settings → Environment Variables**, add
+   `ML_BACKEND_URL=https://<your-service>.onrender.com`, then redeploy.
+5. Keep `GROQ_API_KEY`, `VIRUSTOTAL_API_KEY`, and `ABUSEIPDB_API_KEY` in the
+   Vercel project (they are used by the Next.js routes, not the Flask backend).
+
+---
+
 ##  Model Training Pipeline
 
 You can retrain or update the classifier model at any time with custom URL lists:
 
-1. **Place Data**: Add your URL dataset in `backend/data/all_urls.csv` (CSV format with `url` and `label` columns).
-2. **Run Training Script**:
+1. **Place Data**: Put a Kaggle-format dataset at `backend/data/phishing_site_urls.csv`
+   (`URL`, `Label` with `good`/`bad`), or a `url`/`label` CSV at
+   `backend/data/all_urls.csv`.
+2. **Run Training Script** (uses the larger Kaggle corpus when present):
    ```bash
    cd backend
-   ```
-   ```bash
-   python train.py
+   python train_kaggle.py   # or: python train.py
    ```
 3. **What this does**:
-   *   Processes input data and automatically balances dataset classes (generates clean URLs to match phishing samples).
+   *   Processes input data and automatically balances dataset classes.
+   *   Adds ~10% synthetic modern legitimate URLs (Google, PayPal, GitHub, …) so common safe
+       sites are not misclassified. The Kaggle "good" corpus predates most of them.
    *   Fits a `TfidfVectorizer` (capturing character n-grams from length 3 to 5).
-   *   Trains a `RandomForestClassifier` (150 estimators, max depth 30).
-   *   Evaluates accuracy (current performance: **92.5% accuracy**).
+   *   Trains a `RandomForestClassifier` (100–150 estimators, max depth 30–35).
+   *   Evaluates accuracy (current balanced test accuracy: **~86.7%**, with safe-domain
+       sanity checks printed at the end).
    *   Overwrites `backend/models/phish_model.pkl` and `backend/data/vectorizer.pkl`.
 4. **Deploy**: Restart the Flask server (`python app.py`) to load the newly trained weights.
 
