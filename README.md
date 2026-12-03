@@ -97,7 +97,11 @@ Ensure you have the following installed:
 ### 4. Deployment (Vercel frontend + Render backend)
 
 Vercel cannot reach `localhost:5000`, so the ML backend must be hosted somewhere
-public. This repo includes a Render Blueprint (`render.yaml`) for it:
+public. This repo includes a Render Blueprint (`render.yaml`) for it.
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Phanidhar007/AI-Phishing-Detection-Web-App)
+
+Or do it manually:
 
 1. Push the repository to GitHub.
 2. In Render: **New → Blueprint**, select the repo, and apply. Render creates the
@@ -108,6 +112,12 @@ public. This repo includes a Render Blueprint (`render.yaml`) for it:
    `ML_BACKEND_URL=https://<your-service>.onrender.com`, then redeploy.
 5. Keep `GROQ_API_KEY`, `VIRUSTOTAL_API_KEY`, and `ABUSEIPDB_API_KEY` in the
    Vercel project (they are used by the Next.js routes, not the Flask backend).
+
+> If `/health` returns **404** with the response header
+> `x-render-routing: no-server`, the Render service does not exist yet (or its
+> name is different). Open the Render dashboard, create the Blueprint, and copy
+> the exact `onrender.com` URL it assigns — Render adds a suffix when the name
+> is already taken.
 
 ---
 
